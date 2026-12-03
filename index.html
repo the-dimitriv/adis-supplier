@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f8f4">
+  <meta name="description" content="Explore quality materials at Adis Supplier.">
+  <title>Adis Supplier | Materials Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Adis Supplier home">
+      <div class="brand-mark">A</div>
+      <div class="brand-copy">
+        <strong>adis supplier</strong>
+        <span>QUALITY MATERIALS</span>
+      </div>
+    </a>
+
+    <div class="topbar-note">
+      <span class="status-dot"></span>
+      Your material partner
+    </div>
+  </header>
+
+  <main class="page-container">
+
+    <section class="hero">
+      <div class="hero-content">
+        <span class="eyebrow">WELCOME TO ADIS SUPPLIER</span>
+        <h1>Everything you need.<br><span>All in one place.</span></h1>
+        <p>Explore our collection of quality materials and find exactly what your project needs.</p>
+        <a href="#catalog" class="hero-link">
+          Explore products <span>↓</span>
+        </a>
+      </div>
+      <div class="hero-decoration">
+        <div class="hero-circle"></div>
+        <div class="hero-symbol">A.</div>
+      </div>
+    </section>
+
+    <section class="catalog" id="catalog">
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">OUR COLLECTION</span>
+          <h2>Explore materials</h2>
+          <p>Find the right materials for your needs.</p>
+        </div>
+        <span class="product-count" id="productCount">0 products</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search materials..."
+            aria-label="Search products"
+          >
+        </div>
+
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All Materials</option>
+        </select>
+      </div>
+
+      <div class="product-grid" id="productGrid">
+        <p class="loading-message">Loading products...</p>
+      </div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon">⌕</div>
+        <h3>No products found</h3>
+        <p>Try another search or choose a different category.</p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand">adis supplier<span>.</span></div>
+    <p>Quality materials. Reliable supply.</p>
+    <span class="footer-bottom">© <span id="year"></span> Adis Supplier</span>
+  </footer>
+
+  <!-- Product detail screen -->
+  <section class="detail-screen" id="detailScreen" hidden>
+    <div class="detail-topbar">
+      <button class="back-button" id="backButton" type="button">
+        <span>←</span> Back to products
+      </button>
+      <span class="detail-brand">ADIS SUPPLIER</span>
+    </div>
+
+    <div class="detail-content" id="detailContent">
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f8f4">
+  <title>Adis Supplier | Admin</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div class="login-screen" id="loginScreen">
+    <form class="login-card" id="loginForm">
+      <div class="brand-icon">A</div>
+
+      <h1>Adis Supplier</h1>
+      <p>Sign in to manage your store.</p>
+
+      <label for="loginEmail">Email address</label>
+      <input
+        id="loginEmail"
+        type="email"
+        placeholder="Enter your email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="loginPassword">Password</label>
+      <input
+        id="loginPassword"
+        type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button class="primary-button" id="loginButton" type="submit">
+        Sign in
+      </button>
+
+      <p class="login-error" id="loginError" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div class="admin-layout">
+
+    <aside class="sidebar">
+
+      <div class="brand">
+        <div class="brand-icon">A</div>
+        <div>
+          <strong>Adis Supplier</strong>
+          <span>Management</span>
+        </div>
+      </div>
+
+      <div class="sidebar-label">WORKSPACE</div>
+
+      <nav class="navigation">
+        <button class="nav-item active" data-page="overview" type="button">
+          <span>▦</span> Overview
+        </button>
+
+        <button class="nav-item" data-page="products" type="button">
+          <span>□</span> Products
+        </button>
+
+        <button class="nav-item" data-page="categories" type="button">
+          <span>▤</span> Categories
+        </button>
+
+        <button class="nav-item" data-page="settings" type="button">
+          <span>⚙</span> Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <a class="store-link" href="index.html" target="_blank">
+          View storefront ↗
+        </a>
+
+        <button
+          id="logoutButton"
+          class="store-link logout-button"
+          type="button"
+        >
+          Sign out ↗
+        </button>
+
+        <div class="admin-profile">
+          <div class="profile-avatar">A</div>
+          <div>
+            <strong>Administrator</strong>
+            <span id="adminEmail">Signed in</span>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ADIS SUPPLIER / WORKSPACE</p>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+
+        <div class="admin-status" id="connectionStatus">
+          <span class="status-dot"></span>
+          Checking connection
+        </div>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section class="page active" id="overview">
+
+        <div class="welcome-card">
+          <div>
+            <p class="eyebrow">YOUR STORE AT A GLANCE</p>
+            <h2>Welcome back.</h2>
+            <p>Manage your products and keep your storefront updated.</p>
+          </div>
+
+          <div class="welcome-decoration">A</div>
+        </div>
+
+        <div class="stats-grid">
+
+          <div class="stat-card">
+            <span class="stat-label">Total products</span>
+            <strong id="totalProducts">—</strong>
+            <span class="stat-note">Products in your database</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Categories</span>
+            <strong id="totalCategories">—</strong>
+            <span class="stat-note">Available product categories</span>
+          </div>
+
+        </div>
+
+        <div class="content-card">
+
+          <div class="section-heading">
+            <div>
+              <h3>Quick actions</h3>
+              <p>Shortcuts to manage your store.</p>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+
+            <button class="action-card" data-go="products" type="button">
+              <span class="action-icon">＋</span>
+              <strong>Manage products</strong>
+              <span>View and manage your products</span>
+            </button>
+
+            <button class="action-card" data-go="categories" type="button">
+              <span class="action-icon">▤</span>
+              <strong>Manage categories</strong>
+              <span>Organize your catalog</span>
+            </button>
+
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PRODUCTS -->
+      <section class="page" id="products">
+
+        <div class="section-heading">
+          <div>
+            <h2>Products</h2>
+            <p>Manage the products displayed in your storefront.</p>
+          </div>
+
+          <button
+            class="primary-button"
+            id="addProductButton"
+            type="button"
+          >
+            + Add product
+          </button>
+        </div>
+
+        <!-- ADD / EDIT PRODUCT FORM -->
+        <div
+          class="content-card product-form-panel"
+          id="productFormPanel"
+          hidden
+        >
+
+          <div class="section-heading">
+            <div>
+              <h3 id="productFormTitle">Add a new product</h3>
+              <p id="productFormDescription">
+                Enter the product information below.
+              </p>
+            </div>
+          </div>
+
+          <form id="productForm">
+
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label for="productName">Product name *</label>
+                <input
+                  id="productName"
+                  name="productName"
+                  type="text"
+                  required
+                  maxlength="120"
+                  placeholder="e.g. Cement"
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="productPrice">Price (ETB) *</label>
+                <input
+                  id="productPrice"
+                  name="productPrice"
+                  type="number"
+                  required
+                  min="0"
+                  step="0.01"
+                  placeholder="e.g. 850"
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="productCategory">Category</label>
+                <select id="productCategory" name="productCategory">
+                  <option value="">No category</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="productImage">Product image</label>
+                <input
+                  id="productImage"
+                  name="productImage"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                >
+                <small>
+                  Optional. Maximum file size: 5 MB.
+                  When editing, leave empty to keep the current image.
+                </small>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="productDescription">Description</label>
+                <textarea
+                  id="productDescription"
+                  name="productDescription"
+                  rows="4"
+                  maxlength="2000"
+                  placeholder="Describe this product..."
+                ></textarea>
+              </div>
+
+            </div>
+
+            <div class="checkbox-row">
+
+              <label>
+                <input
+                  id="productAvailable"
+                  name="productAvailable"
+                  type="checkbox"
+                  checked
+                >
+                Available for purchase
+              </label>
+
+              <label>
+                <input
+                  id="productVisible"
+                  name="productVisible"
+                  type="checkbox"
+                  checked
+                >
+                Show in storefront
+              </label>
+
+            </div>
+
+            <p
+              id="productMessage"
+              class="product-message"
+              aria-live="polite"
+            ></p>
+
+            <div class="form-actions">
+
+              <button
+                type="button"
+                class="secondary-button"
+                id="cancelProductButton"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="primary-button"
+                id="saveProductButton"
+              >
+                Save product
+              </button>
+
+            </div>
+
+          </form>
+        </div>
+
+        <!-- PRODUCT LIST -->
+        <div class="content-card product-list-card">
+
+          <div class="section-heading">
+            <div>
+              <h3>Your product catalog</h3>
+              <p>Products currently stored in Supabase.</p>
+            </div>
+
+            <span class="product-total" id="productListCount">
+              0 products
+            </span>
+          </div>
+
+          <div id="productList" class="product-list">
+            <p class="muted-text">Loading products...</p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- CATEGORIES -->
+      <section class="page" id="categories">
+
+        <div class="section-heading">
+          <div>
+            <h2>Categories</h2>
+            <p>Organize products into categories.</p>
+          </div>
+
+          <button
+            class="primary-button"
+            id="addCategoryButton"
+            type="button"
+          >
+            + Add category
+          </button>
+        </div>
+
+        <div class="content-card">
+
+          <div class="empty-placeholder">
+            <div class="placeholder-icon">▤</div>
+            <h3>Category management</h3>
+            <p>Your category management tools will appear here.</p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="settings">
+
+        <div class="section-heading">
+          <div>
+            <h2>Store settings</h2>
+            <p>Manage your store information.</p>
+          </div>
+        </div>
+
+        <div class="content-card settings-card">
+
+          <div class="form-group">
+            <label for="supplierName">Store name</label>
+            <input
+              id="supplierName"
+              type="text"
+              placeholder="Adis Supplier"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="supplierPhone">Contact phone</label>
+            <input
+              id="supplierPhone"
+              type="tel"
+              placeholder="+251..."
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="storeDescription">Store description</label>
+            <textarea
+              id="storeDescription"
+              rows="4"
+              placeholder="Tell customers about your store..."
+            ></textarea>
+          </div>
+
+          <button
+            class="primary-button"
+            id="saveSettingsButton"
+            type="button"
+          >
+            Save settings
+          </button>
+
+        </div>
+
+      </section>
+
+      <footer class="admin-footer">
+        Adis Supplier Admin · Store management
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- SUPABASE CONNECTION -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+
+</body>
+</html>
