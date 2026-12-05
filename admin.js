@@ -653,8 +653,8 @@ async function loadStoreSettings() {
 
   const { data, error } = await supabaseClient
     .from("store_settings")
-    .select("store_name, phone, description")
-    .eq("id", 1)
+    .select("supplier_name, supplier_phone, store_description")
+    .eq("id", true)
     .maybeSingle();
 
   if (error) {
@@ -663,21 +663,27 @@ async function loadStoreSettings() {
     return;
   }
 
-  supplierNameInput.value = data?.store_name || "Adis Supplier";
-  supplierPhoneInput.value = data?.phone || "";
-  storeDescriptionInput.value = data?.description || "";
+  if (!data) {
+    console.error("No store settings row found.");
+    setConnectionStatus("Store settings row not found", false);
+    return;
+  }
+
+  supplierNameInput.value = data.supplier_name || "Adis Supplier";
+  supplierPhoneInput.value = data.supplier_phone || "";
+  storeDescriptionInput.value = data.store_description || "";
 }
 
 saveSettingsButton?.addEventListener("click", async () => {
   if (isSavingSettings) return;
 
-  const storeName = supplierNameInput.value.trim();
-  const phone = supplierPhoneInput.value.trim();
-  const description = storeDescriptionInput.value.trim();
+  const storeName = supplierNameInput?.value.trim() || "";
+  const phone = supplierPhoneInput?.value.trim() || "";
+  const description = storeDescriptionInput?.value.trim() || "";
 
   if (!storeName) {
     alert("Please enter a store name.");
-    supplierNameInput.focus();
+    supplierNameInput?.focus();
     return;
   }
 
@@ -686,19 +692,25 @@ saveSettingsButton?.addEventListener("click", async () => {
   saveSettingsButton.textContent = "Saving...";
 
   try {
-    const { error } = await supabaseClient
+    const { data, error } = await supabaseClient
       .from("store_settings")
-      .upsert({
-        id: 1,
-        store_name: storeName,
-        phone,
-        description,
+      .update({
+        supplier_name: storeName,
+        supplier_phone: phone,
+        store_description: description,
         updated_at: new Date().toISOString()
-      }, {
-        onConflict: "id"
-      });
+      })
+      .eq("id", true)
+      .select("id")
+      .maybeSingle();
 
     if (error) throw error;
+
+    if (!data) {
+      throw new Error(
+        "No settings row was updated. Check your Supabase permissions."
+      );
+    }
 
     alert("Store settings saved successfully.");
 
