@@ -24,6 +24,7 @@ let products = [];
 let editingProductId = null;
 let editingProductImageURL = null;
 let isSavingProduct = false;
+let isSavingSettings = false;
 
 // ELEMENTS
 const loginScreen = document.getElementById("loginScreen");
@@ -67,6 +68,9 @@ const productListCount = document.getElementById("productListCount");
 const addCategoryButton = document.getElementById("addCategoryButton");
 const categoryContainer = document.querySelector("#categories .content-card");
 
+const supplierNameInput = document.getElementById("supplierName");
+const supplierPhoneInput = document.getElementById("supplierPhone");
+const storeDescriptionInput = document.getElementById("storeDescription");
 const saveSettingsButton = document.getElementById("saveSettingsButton");
 
 // HELPERS
@@ -271,6 +275,10 @@ function navigateToPage(page) {
 
   if (page === "categories") {
     void loadCategories();
+  }
+
+  if (page === "settings") {
+    void loadStoreSettings();
   }
 }
 
@@ -636,6 +644,75 @@ function renderProducts() {
   }).join("");
 }
 
+// STORE SETTINGS
+
+async function loadStoreSettings() {
+  if (!supplierNameInput || !supplierPhoneInput || !storeDescriptionInput) {
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("store_settings")
+    .select("store_name, phone, description")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Store settings loading error:", error);
+    setConnectionStatus("Could not load store settings", false);
+    return;
+  }
+
+  supplierNameInput.value = data?.store_name || "Adis Supplier";
+  supplierPhoneInput.value = data?.phone || "";
+  storeDescriptionInput.value = data?.description || "";
+}
+
+saveSettingsButton?.addEventListener("click", async () => {
+  if (isSavingSettings) return;
+
+  const storeName = supplierNameInput.value.trim();
+  const phone = supplierPhoneInput.value.trim();
+  const description = storeDescriptionInput.value.trim();
+
+  if (!storeName) {
+    alert("Please enter a store name.");
+    supplierNameInput.focus();
+    return;
+  }
+
+  isSavingSettings = true;
+  saveSettingsButton.disabled = true;
+  saveSettingsButton.textContent = "Saving...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("store_settings")
+      .upsert({
+        id: 1,
+        store_name: storeName,
+        phone,
+        description,
+        updated_at: new Date().toISOString()
+      }, {
+        onConflict: "id"
+      });
+
+    if (error) throw error;
+
+    alert("Store settings saved successfully.");
+
+  } catch (error) {
+    console.error("Store settings save error:", error);
+    alert(error.message || "Could not save store settings.");
+
+  } finally {
+    isSavingSettings = false;
+    saveSettingsButton.disabled = false;
+    saveSettingsButton.textContent = "Save settings";
+  }
+});
+
 // REFRESH
 
 async function refreshAdminData() {
@@ -644,7 +721,8 @@ async function refreshAdminData() {
 
     await Promise.all([
       loadDashboard(),
-      loadCategories()
+      loadCategories(),
+      loadStoreSettings()
     ]);
 
     await loadProducts();
@@ -1016,10 +1094,4 @@ productList?.addEventListener("click", event => {
       deleteButton
     );
   }
-});
-
-// SETTINGS PLACEHOLDER
-
-saveSettingsButton?.addEventListener("click", () => {
-  alert("Store settings will be added later.");
 });
