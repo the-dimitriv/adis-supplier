@@ -47,16 +47,16 @@ async function loadStoreSettings() {
   try {
     const { data, error } = await supabaseClient
       .from("store_settings")
-      .select("store_name, phone, description")
-      .eq("id", 1)
+      .select("supplier_name, supplier_phone, store_description")
+      .eq("id", true)
       .maybeSingle();
 
     if (error) throw error;
 
     if (data) {
-      STORE.supplierName = data.store_name || "Adis Supplier";
-      STORE.phone = data.phone || "";
-      STORE.description = data.description || "";
+      STORE.supplierName = data.supplier_name || "Adis Supplier";
+      STORE.phone = data.supplier_phone || "";
+      STORE.description = data.store_description || "";
     }
 
   } catch (error) {
