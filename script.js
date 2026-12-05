@@ -1,7 +1,12 @@
 
+// ==========================================
+// ADIS SUPPLIER - STOREFRONT JAVASCRIPT
+// ==========================================
+
 const STORE = {
-  supplierName: "Your Name",
-  phone: "+2519XXXXXXXX"
+  supplierName: "Adis Supplier",
+  phone: "",
+  description: ""
 };
 
 const supabaseClient = window.supabase.createClient(
@@ -36,7 +41,31 @@ function escapeHTML(value) {
   })[character]);
 }
 
-// Load products and categories directly from Supabase.
+// LOAD STORE SETTINGS
+
+async function loadStoreSettings() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("store_settings")
+      .select("store_name, phone, description")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (data) {
+      STORE.supplierName = data.store_name || "Adis Supplier";
+      STORE.phone = data.phone || "";
+      STORE.description = data.description || "";
+    }
+
+  } catch (error) {
+    console.error("Store settings loading error:", error);
+  }
+}
+
+// LOAD PRODUCTS AND CATEGORIES
+
 async function loadProducts() {
   grid.hidden = false;
   grid.innerHTML = "<p>Loading products...</p>";
@@ -96,7 +125,8 @@ async function loadProducts() {
   }
 }
 
-// Populate the filter using every category in the database.
+// POPULATE CATEGORY FILTER
+
 function loadCategories() {
   const previousValue = filter.value || "all";
 
@@ -117,7 +147,8 @@ function loadCategories() {
   filter.value = optionExists ? previousValue : "all";
 }
 
-// Display products based on category and search.
+// RENDER PRODUCTS
+
 function renderProducts() {
   const selectedCategory = filter.value;
   const searchTerm = searchInput.value.toLowerCase().trim();
@@ -176,11 +207,38 @@ function renderProducts() {
   });
 }
 
-// Open full-screen product details.
+// OPEN PRODUCT DETAILS
+
 function openProduct(id) {
   const product = products.find(item => item.id === id);
 
   if (!product) return;
+
+  const phone = STORE.phone.trim();
+  const cleanPhone = phone.replace(/[^+\d]/g, "");
+
+  const descriptionHTML = STORE.description
+    ? `<p class="contact-description">${escapeHTML(STORE.description)}</p>`
+    : "";
+
+  const contactHTML = phone
+    ? `
+      <span class="contact-number">
+        ${escapeHTML(phone)}
+      </span>
+
+      <a
+        class="contact-button"
+        href="tel:${escapeHTML(cleanPhone)}"
+      >
+        Contact Supplier →
+      </a>
+    `
+    : `
+      <span class="contact-number">
+        Contact number not available
+      </span>
+    `;
 
   detailContent.innerHTML = `
     <div class="detail-layout">
@@ -213,22 +271,18 @@ function openProduct(id) {
 
         <div class="contact-card">
           <h3>Interested in this product?</h3>
-          <p>Contact our supplier directly for product information and availability.</p>
+
+          <p>
+            Contact our supplier directly for product information and availability.
+          </p>
 
           <div class="contact-name">
             ${escapeHTML(STORE.supplierName)}
           </div>
 
-          <span class="contact-number">
-            ${escapeHTML(STORE.phone)}
-          </span>
+          ${descriptionHTML}
 
-          <a
-            class="contact-button"
-            href="tel:${escapeHTML(STORE.phone.replace(/[^+\d]/g, ""))}"
-          >
-            Contact Supplier →
-          </a>
+          ${contactHTML}
         </div>
 
       </div>
@@ -240,11 +294,14 @@ function openProduct(id) {
   detailScreen.scrollTop = 0;
 }
 
-// Return to catalog.
+// CLOSE PRODUCT DETAILS
+
 function closeProduct() {
   detailScreen.hidden = true;
   document.body.style.overflow = "";
 }
+
+// EVENTS
 
 backButton.addEventListener("click", closeProduct);
 filter.addEventListener("change", renderProducts);
@@ -253,5 +310,13 @@ searchInput.addEventListener("input", renderProducts);
 document.getElementById("year").textContent =
   new Date().getFullYear();
 
-// Initialize app.
-loadProducts();
+// INITIALIZE APP
+
+async function initializeStorefront() {
+  await Promise.all([
+    loadStoreSettings(),
+    loadProducts()
+  ]);
+}
+
+initializeStorefront();
